@@ -1,22 +1,34 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Govt & PSU Jobs Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: jobs
+    description: Job listing operations
+  - name: categories
+    description: Job category operations
+  - name: resumes
+    description: Resume submission operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User profile operations
+  - name: newsletter
+    description: Newsletter subscription operations
+  - name: admin
+    description: Admin-only operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,464 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List jobs with filters and pagination
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: location
+          in: query
+          schema:
+            type: string
+        - name: qualification
+          in: query
+          schema:
+            type: string
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [latest, deadline, salary]
+            default: latest
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, expired, all]
+            default: active
+      responses:
+        "200":
+          description: Paginated job list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobsPage"
+    post:
+      operationId: createJob
+      tags: [jobs]
+      summary: Create a new job posting (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/featured:
+    get:
+      operationId: listFeaturedJobs
+      tags: [jobs]
+      summary: Get latest featured jobs for homepage
+      responses:
+        "200":
+          description: List of featured jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+
+  /jobs/stats:
+    get:
+      operationId: getJobStats
+      tags: [jobs]
+      summary: Get job statistics for dashboard/analytics
+      responses:
+        "200":
+          description: Job statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobStats"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get a single job by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Job detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateJob
+      tags: [jobs]
+      summary: Update a job posting (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobUpdate"
+      responses:
+        "200":
+          description: Updated job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+    delete:
+      operationId: deleteJob
+      tags: [jobs]
+      summary: Delete a job posting (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /jobs/{id}/approve:
+    patch:
+      operationId: approveJob
+      tags: [jobs]
+      summary: Approve a job posting (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{id}/save:
+    post:
+      operationId: saveJob
+      tags: [jobs]
+      summary: Save a job for the current user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Job saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedJobResult"
+    delete:
+      operationId: unsaveJob
+      tags: [jobs]
+      summary: Remove a saved job for the current user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all job categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a new category (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    patch:
+      operationId: updateCategory
+      tags: [categories]
+      summary: Update a category (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "200":
+          description: Updated category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+    delete:
+      operationId: deleteCategory
+      tags: [categories]
+      summary: Delete a category (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /resumes:
+    get:
+      operationId: listResumes
+      tags: [resumes]
+      summary: List all resumes (admin only)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated resume list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumesPage"
+    post:
+      operationId: submitResume
+      tags: [resumes]
+      summary: Submit a resume
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResumeInput"
+      responses:
+        "201":
+          description: Resume submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resume"
+
+  /resumes/{id}:
+    delete:
+      operationId: deleteResume
+      tags: [resumes]
+      summary: Delete a resume (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout the current user
+      responses:
+        "204":
+          description: Logged out
+
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  /users/me/saved-jobs:
+    get:
+      operationId: getSavedJobs
+      tags: [users]
+      summary: Get saved jobs for the current user
+      responses:
+        "200":
+          description: List of saved jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+
+  /newsletter/subscribe:
+    post:
+      operationId: subscribeNewsletter
+      tags: [newsletter]
+      summary: Subscribe to the newsletter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsletterInput"
+      responses:
+        "200":
+          description: Subscribed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsletterResult"
+
+  /admin/analytics:
+    get:
+      operationId: getAnalytics
+      tags: [admin]
+      summary: Get admin analytics overview
+      responses:
+        "200":
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analytics"
+
+  /admin/scrape:
+    post:
+      operationId: triggerScrape
+      tags: [admin]
+      summary: Manually trigger job scraping
+      responses:
+        "200":
+          description: Scrape triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScrapeResult"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +504,480 @@ components:
       required:
         - status
 
+    Job:
+      type: object
+      required:
+        - id
+        - title
+        - organization
+        - category
+        - location
+        - lastDate
+        - postedDate
+        - status
+        - approved
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        organization:
+          type: string
+        department:
+          type: ["string", "null"]
+        location:
+          type: string
+        qualification:
+          type: ["string", "null"]
+        experience:
+          type: ["string", "null"]
+        salaryMin:
+          type: ["integer", "null"]
+        salaryMax:
+          type: ["integer", "null"]
+        salaryText:
+          type: ["string", "null"]
+        lastDate:
+          type: string
+        applicationLink:
+          type: ["string", "null"]
+        officialWebsite:
+          type: ["string", "null"]
+        notificationPdf:
+          type: ["string", "null"]
+        category:
+          type: string
+        postedDate:
+          type: string
+        status:
+          type: string
+          enum: [active, expired]
+        approved:
+          type: boolean
+        featured:
+          type: boolean
+        totalVacancies:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+        source:
+          type: ["string", "null"]
+
+    JobInput:
+      type: object
+      required:
+        - title
+        - organization
+        - category
+        - location
+        - lastDate
+      properties:
+        title:
+          type: string
+        organization:
+          type: string
+        department:
+          type: string
+        location:
+          type: string
+        qualification:
+          type: string
+        experience:
+          type: string
+        salaryMin:
+          type: integer
+        salaryMax:
+          type: integer
+        salaryText:
+          type: string
+        lastDate:
+          type: string
+        applicationLink:
+          type: string
+        officialWebsite:
+          type: string
+        notificationPdf:
+          type: string
+        category:
+          type: string
+        totalVacancies:
+          type: integer
+        description:
+          type: string
+        featured:
+          type: boolean
+        approved:
+          type: boolean
+
+    JobUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        organization:
+          type: string
+        department:
+          type: string
+        location:
+          type: string
+        qualification:
+          type: string
+        experience:
+          type: string
+        salaryMin:
+          type: integer
+        salaryMax:
+          type: integer
+        salaryText:
+          type: string
+        lastDate:
+          type: string
+        applicationLink:
+          type: string
+        officialWebsite:
+          type: string
+        notificationPdf:
+          type: string
+        category:
+          type: string
+        totalVacancies:
+          type: integer
+        description:
+          type: string
+        featured:
+          type: boolean
+        approved:
+          type: boolean
+        status:
+          type: string
+          enum: [active, expired]
+
+    JobsPage:
+      type: object
+      required:
+        - jobs
+        - total
+        - page
+        - limit
+        - totalPages
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    JobStats:
+      type: object
+      required:
+        - totalJobs
+        - activeJobs
+        - expiredJobs
+        - totalOrganizations
+        - jobsByCategory
+        - recentJobs
+      properties:
+        totalJobs:
+          type: integer
+        activeJobs:
+          type: integer
+        expiredJobs:
+          type: integer
+        totalOrganizations:
+          type: integer
+        jobsByCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+        recentJobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"
+
+    CategoryCount:
+      type: object
+      required:
+        - category
+        - count
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+
+    SavedJobResult:
+      type: object
+      required:
+        - saved
+      properties:
+        saved:
+          type: boolean
+
+    Category:
+      type: object
+      required:
+        - id
+        - name
+        - slug
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        icon:
+          type: ["string", "null"]
+        jobCount:
+          type: integer
+
+    CategoryInput:
+      type: object
+      required:
+        - name
+        - slug
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+
+    Resume:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - phone
+        - submittedAt
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        qualification:
+          type: ["string", "null"]
+        skills:
+          type: ["string", "null"]
+        preferredCategory:
+          type: ["string", "null"]
+        preferredLocation:
+          type: ["string", "null"]
+        resumeFileUrl:
+          type: ["string", "null"]
+        resumeFileName:
+          type: ["string", "null"]
+        submittedAt:
+          type: string
+
+    ResumeInput:
+      type: object
+      required:
+        - name
+        - email
+        - phone
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        qualification:
+          type: string
+        skills:
+          type: string
+        preferredCategory:
+          type: string
+        preferredLocation:
+          type: string
+        resumeFileUrl:
+          type: string
+        resumeFileName:
+          type: string
+
+    ResumesPage:
+      type: object
+      required:
+        - resumes
+        - total
+        - page
+        - limit
+        - totalPages
+      properties:
+        resumes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Resume"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    User:
+      type: object
+      required:
+        - id
+        - email
+        - name
+        - role
+        - createdAt
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [user, admin]
+        emailVerified:
+          type: boolean
+        createdAt:
+          type: string
+        phone:
+          type: ["string", "null"]
+        preferredCategory:
+          type: ["string", "null"]
+
+    RegisterInput:
+      type: object
+      required:
+        - email
+        - password
+        - name
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+
+    LoginInput:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required:
+        - user
+        - token
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    NewsletterInput:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+        preferredCategory:
+          type: string
+
+    NewsletterResult:
+      type: object
+      required:
+        - subscribed
+        - message
+      properties:
+        subscribed:
+          type: boolean
+        message:
+          type: string
+
+    Analytics:
+      type: object
+      required:
+        - totalJobs
+        - activeJobs
+        - totalResumes
+        - totalUsers
+        - totalSubscribers
+        - pendingApprovals
+        - jobsByCategory
+        - recentActivity
+      properties:
+        totalJobs:
+          type: integer
+        activeJobs:
+          type: integer
+        totalResumes:
+          type: integer
+        totalUsers:
+          type: integer
+        totalSubscribers:
+          type: integer
+        pendingApprovals:
+          type: integer
+        jobsByCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+
+    ActivityItem:
+      type: object
+      required:
+        - type
+        - label
+        - time
+      properties:
+        type:
+          type: string
+        label:
+          type: string
+        time:
+          type: string
+
+    ScrapeResult:
+      type: object
+      required:
+        - success
+        - message
+        - jobsAdded
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        jobsAdded:
+          type: integer

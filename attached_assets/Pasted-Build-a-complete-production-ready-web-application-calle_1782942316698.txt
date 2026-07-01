@@ -1,0 +1,226 @@
+Build a complete, production-ready web application called **"Govt & PSU Jobs Portal"**.
+
+### Objective
+
+Create a modern landing page and a fully functional job portal that automatically collects and displays the latest Government and PSU job vacancies in India.
+
+### Features Required
+
+#### 1. Landing Page
+
+* Modern and responsive UI.
+* Professional design with animations.
+* Hero section with CTA.
+* Search bar.
+* Categories:
+
+  * Government Jobs
+  * PSU Jobs
+  * Banking Jobs
+  * Railway Jobs
+  * Defence Jobs
+  * SSC
+  * UPSC
+  * State Government Jobs
+* Featured latest jobs.
+* Newsletter subscription.
+* Testimonials section.
+* FAQ section.
+* Contact section.
+* Footer.
+
+#### 2. Job Listing System
+
+Display:
+
+* Job Title
+* Organization
+* Department
+* Location
+* Qualification
+* Experience
+* Salary
+* Last Date
+* Application Link
+* Official Notification PDF
+* Official Website
+* Job Category
+* Posted Date
+
+Provide:
+
+* Search
+* Filters
+* Sorting
+* Pagination
+* Save Job
+* Share Job
+
+#### 3. Automatic Daily Job Updates
+
+Create a backend script that automatically fetches the latest Government and PSU job notifications from official sources.
+
+The script must:
+
+* Run automatically every day at **4:00 AM**.
+* Avoid duplicate entries.
+* Update expired jobs.
+* Log errors.
+* Store jobs in the database.
+
+#### 4. Resume Collection
+
+Create a "Submit Resume" page.
+
+Allow users to:
+
+* Upload PDF/DOC/DOCX resumes.
+* Enter:
+
+  * Name
+  * Email
+  * Phone
+  * Qualification
+  * Skills
+  * Preferred Job Category
+  * Preferred Location
+
+Store resumes securely in the database.
+
+#### 5. Social Media Integration
+
+Integrate:
+
+* Facebook
+* Instagram
+* LinkedIn
+* X (Twitter)
+* Telegram
+* WhatsApp
+
+Automatically generate social sharing buttons for every job.
+
+#### 6. Admin Dashboard
+
+Admin should be able to:
+
+* Login securely.
+* Add/Edit/Delete jobs.
+* Approve jobs.
+* Manage resumes.
+* Export resumes to Excel/CSV.
+* View analytics.
+* Manage categories.
+* Manage users.
+* View website traffic.
+* Schedule scraping manually.
+
+#### 7. Privacy & Legal Pages
+
+Create:
+
+* Privacy Policy
+* Terms & Conditions
+* Disclaimer
+* Cookie Policy
+* Contact Us
+* About Us
+
+#### 8. SEO
+
+Implement:
+
+* Meta tags
+* Sitemap.xml
+* Robots.txt
+* Open Graph tags
+* Schema.org JobPosting markup
+* Canonical URLs
+* Fast loading pages
+
+#### 9. User Features
+
+* User registration & login.
+* Email verification.
+* Forgot password.
+* Save jobs.
+* Job alerts.
+* Email notifications.
+* Mobile responsive design.
+
+#### 10. Technology Stack
+
+Frontend:
+
+* Next.js (React)
+* TypeScript
+* Tailwind CSS
+* Framer Motion
+
+Backend:
+
+* Node.js
+* Express.js
+
+Database:
+
+* PostgreSQL (preferred) or MongoDB
+
+Authentication:
+
+* JWT + OAuth (Google Login)
+
+Storage:
+
+* Cloudinary or AWS S3 for resumes
+
+Scheduler:
+
+* Cron job (run daily at 4:00 AM)
+
+Deployment:
+
+* Docker support
+* Environment variables
+* Production-ready configuration
+
+#### 11. Security
+
+* Rate limiting
+* Helmet
+* CORS
+* Input validation
+* XSS protection
+* CSRF protection
+* SQL Injection prevention
+* Secure authentication
+
+#### 12. APIs
+
+Where official APIs are available, use them. If not, use legal scraping only from publicly accessible official Government and PSU recruitment pages while respecting robots.txt, website terms, and applicable laws. Do not scrape private or restricted content.
+
+#### 13. Notifications
+
+Send email notifications whenever:
+
+* A new matching job is added.
+* Resume is successfully uploaded.
+* Admin receives a new resume.
+
+#### 14. Deliverables
+
+Generate:
+
+* Complete project structure.
+* Clean, modular code.
+* Database schema.
+* API documentation.
+* Installation guide.
+* README.md.
+* Docker configuration.
+* Deployment instructions.
+* Sample environment (.env.example).
+* Fully responsive UI.
+* Production-ready code with comments and best practices.
+
+The final application should be scalable, secure, SEO-friendly, mobile-friendly, and easy to maintain.
