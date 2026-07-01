@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Search, Building2, MapPin, CalendarDays, Briefcase, GraduationCap, ChevronRight, Award } from "lucide-react";
 import { motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Helmet } from "react-helmet-async";
 
 export default function Home() {
   const { data: featuredJobs, isLoading } = useListFeaturedJobs();
@@ -21,6 +22,13 @@ export default function Home() {
 
   return (
     <div className="flex-1 w-full">
+      <Helmet>
+        <title>Govt & PSU Jobs Portal — GovtJobs India</title>
+        <meta name="description" content="Discover the latest Government, PSU, Banking, and Defence job notifications across India. Official, verified, and updated daily." />
+        <meta property="og:title" content="Govt & PSU Jobs Portal — GovtJobs India" />
+        <meta property="og:description" content="Discover the latest Government, PSU, Banking, and Defence job notifications across India." />
+        <meta property="og:type" content="website" />
+      </Helmet>
       {/* Hero Section */}
       <section className="relative bg-primary text-primary-foreground py-24 overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>

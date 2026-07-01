@@ -1,6 +1,12 @@
+import { Helmet } from "react-helmet-async";
+
 export default function Terms() {
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl prose prose-slate">
+      <Helmet>
+        <title>Terms & Conditions — GovtJobs India</title>
+        <meta name="description" content="Terms and conditions for using GovtJobs India." />
+      </Helmet>
       <h1>Terms & Conditions</h1>
       <p>Last updated: {new Date().toLocaleDateString()}</p>
       

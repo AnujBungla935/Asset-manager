@@ -1,6 +1,12 @@
+import { Helmet } from "react-helmet-async";
+
 export default function Disclaimer() {
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl prose prose-slate">
+      <Helmet>
+        <title>Disclaimer — GovtJobs India</title>
+        <meta name="description" content="Disclaimer regarding the use of GovtJobs India." />
+      </Helmet>
       <h1>Disclaimer</h1>
       <p>Last updated: {new Date().toLocaleDateString()}</p>
       

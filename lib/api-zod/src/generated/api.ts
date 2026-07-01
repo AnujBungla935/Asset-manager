@@ -537,6 +537,31 @@ export const LogoutResponse = zod.void()
 
 
 /**
+ * @summary Request a password reset link
+ */
+export const ForgotPasswordBody = zod.object({
+  "email": zod.string()
+})
+
+export const ForgotPasswordResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Reset password using token
+ */
+export const ResetPasswordBody = zod.object({
+  "token": zod.string(),
+  "password": zod.string()
+})
+
+export const ResetPasswordResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
  * @summary Get current user profile
  */
 export const GetMeResponse = zod.object({
@@ -617,6 +642,72 @@ export const SubscribeNewsletterResponse = zod.object({
   "subscribed": zod.boolean(),
   "message": zod.string()
 })
+
+
+/**
+ * @summary List all users (admin)
+ */
+export const listUsersQueryPageDefault = 1;
+export const listUsersQueryLimitDefault = 20;
+
+export const ListUsersQueryParams = zod.object({
+  "page": zod.coerce.number().default(listUsersQueryPageDefault),
+  "limit": zod.coerce.number().default(listUsersQueryLimitDefault),
+  "search": zod.coerce.string().optional()
+})
+
+export const ListUsersResponse = zod.object({
+  "users": zod.array(zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "role": zod.enum(['user', 'admin']),
+  "emailVerified": zod.boolean().optional(),
+  "createdAt": zod.string(),
+  "phone": zod.string().nullish(),
+  "preferredCategory": zod.string().nullish(),
+  "alertsEnabled": zod.boolean().optional()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "limit": zod.number(),
+  "totalPages": zod.number()
+})
+
+
+/**
+ * @summary Update a user (role change, etc.) (admin)
+ */
+export const UpdateUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateUserBody = zod.object({
+  "role": zod.enum(['user', 'admin']).optional(),
+  "name": zod.string().optional()
+})
+
+export const UpdateUserResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "role": zod.enum(['user', 'admin']),
+  "emailVerified": zod.boolean().optional(),
+  "createdAt": zod.string(),
+  "phone": zod.string().nullish(),
+  "preferredCategory": zod.string().nullish(),
+  "alertsEnabled": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Delete a user (admin)
+ */
+export const DeleteUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteUserResponse = zod.void()
 
 
 /**

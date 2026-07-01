@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { Helmet } from "react-helmet-async";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -30,6 +31,10 @@ export default function Register() {
 
   return (
     <div className="container mx-auto px-4 py-24 max-w-md">
+      <Helmet>
+        <title>Register — GovtJobs India</title>
+        <meta name="description" content="Create an account on GovtJobs India." />
+      </Helmet>
       <div className="bg-card border p-8 rounded-xl shadow-sm">
         <h1 className="text-2xl font-bold mb-6 text-center">Register</h1>
         <form onSubmit={handleSubmit} className="space-y-4">

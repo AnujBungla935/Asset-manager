@@ -3,6 +3,7 @@ import { useParams } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Building2, MapPin, CalendarDays, GraduationCap, Briefcase, IndianRupee, FileText, Link as LinkIcon, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Helmet } from "react-helmet-async";
 
 export default function JobDetail() {
   const params = useParams();
@@ -54,6 +55,25 @@ export default function JobDetail() {
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl">
+      <Helmet>
+        <title>{job.title} at {job.organization} — GovtJobs India</title>
+        <meta name="description" content={job.description ? job.description.substring(0, 150) : `${job.title} at ${job.organization}`} />
+        <meta property="og:title" content={`${job.title} at ${job.organization}`} />
+        <meta property="og:description" content={job.description ? job.description.substring(0, 150) : `${job.title} at ${job.organization}`} />
+        <meta property="og:type" content="article" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "JobPosting",
+          "title": job.title,
+          "description": job.description ?? `${job.title} at ${job.organization}`,
+          "hiringOrganization": { "@type": "Organization", "name": job.organization },
+          "jobLocation": { "@type": "Place", "address": { "@type": "PostalAddress", "addressLocality": job.location, "addressCountry": "IN" } },
+          "datePosted": job.postedDate,
+          "validThrough": job.lastDate,
+          "employmentType": "FULL_TIME",
+          "baseSalary": job.salaryMin ? { "@type": "MonetaryAmount", "currency": "INR", "value": { "@type": "QuantitativeValue", "minValue": job.salaryMin, "maxValue": job.salaryMax, "unitText": "YEAR" } } : undefined,
+        })}</script>
+      </Helmet>
       <div className="bg-card border rounded-xl overflow-hidden shadow-sm mb-8">
         <div className="bg-primary/5 border-b p-8">
           <div className="flex flex-col md:flex-row justify-between items-start gap-6">

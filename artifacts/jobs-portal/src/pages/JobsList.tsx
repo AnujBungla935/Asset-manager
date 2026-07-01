@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Building2, MapPin, CalendarDays, GraduationCap, Search, Filter } from "lucide-react";
 import { motion } from "framer-motion";
+import { Helmet } from "react-helmet-async";
 
 export default function JobsList() {
   const [search, setSearch] = useState("");
@@ -26,6 +27,13 @@ export default function JobsList() {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <Helmet>
+        <title>Browse Government & PSU Jobs — GovtJobs India</title>
+        <meta name="description" content="Search and filter the latest government and PSU job vacancies across India." />
+        <meta property="og:title" content="Browse Government & PSU Jobs — GovtJobs India" />
+        <meta property="og:description" content="Search and filter the latest government and PSU job vacancies across India." />
+        <meta property="og:type" content="website" />
+      </Helmet>
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Browse Jobs</h1>

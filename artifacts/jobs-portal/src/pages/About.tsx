@@ -1,6 +1,12 @@
+import { Helmet } from "react-helmet-async";
+
 export default function About() {
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl prose prose-slate">
+      <Helmet>
+        <title>About Us — GovtJobs India</title>
+        <meta name="description" content="Learn more about GovtJobs India, your trusted portal for government jobs." />
+      </Helmet>
       <h1>About Us</h1>
       
       <p className="lead">Govt & PSU Jobs Portal is India's premier destination for discovering stable, secure, and rewarding careers in the public sector.</p>

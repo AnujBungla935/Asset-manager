@@ -7,11 +7,14 @@
  */
 
 export * from './activityItem';
+export * from './adminUpdateUserInput';
+export * from './adminUpdateUserInputRole';
 export * from './analytics';
 export * from './authResponse';
 export * from './category';
 export * from './categoryCount';
 export * from './categoryInput';
+export * from './forgotPasswordInput';
 export * from './healthStatus';
 export * from './job';
 export * from './jobInput';
@@ -24,10 +27,13 @@ export * from './listJobsParams';
 export * from './listJobsSortBy';
 export * from './listJobsStatus';
 export * from './listResumesParams';
+export * from './listUsersParams';
 export * from './loginInput';
+export * from './messageResult';
 export * from './newsletterInput';
 export * from './newsletterResult';
 export * from './registerInput';
+export * from './resetPasswordInput';
 export * from './resume';
 export * from './resumeInput';
 export * from './resumesPage';
@@ -36,3 +42,4 @@ export * from './scrapeResult';
 export * from './updateMeInput';
 export * from './user';
 export * from './userRole';
+export * from './usersPage';

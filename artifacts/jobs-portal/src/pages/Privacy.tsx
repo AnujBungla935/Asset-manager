@@ -1,6 +1,12 @@
+import { Helmet } from "react-helmet-async";
+
 export default function Privacy() {
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl prose prose-slate">
+      <Helmet>
+        <title>Privacy Policy — GovtJobs India</title>
+        <meta name="description" content="Privacy Policy for GovtJobs India." />
+      </Helmet>
       <h1>Privacy Policy</h1>
       <p>Last updated: {new Date().toLocaleDateString()}</p>
       

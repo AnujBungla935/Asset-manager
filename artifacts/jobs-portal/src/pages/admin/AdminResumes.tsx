@@ -27,7 +27,27 @@ export default function AdminResumes() {
   };
 
   const handleExport = () => {
-    toast({ title: "Exporting CSV...", description: "This feature is coming soon." });
+    toast({ title: "Exporting CSV...", description: "Please wait while we generate the file." });
+    const token = localStorage.getItem('token');
+    const link = document.createElement('a');
+    link.href = '/api/resumes/export';
+    fetch('/api/resumes/export', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(r => r.blob())
+      .then(blob => {
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = `resumes-${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        toast({ title: "Export complete" });
+      })
+      .catch(() => {
+        toast({ title: "Export failed", variant: "destructive" });
+      });
   };
 
   if (isLoading) return <div className="p-12 text-center">Loading...</div>;

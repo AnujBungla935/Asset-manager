@@ -31,6 +31,7 @@ export function Footer() {
             <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
             <li><Link href="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link></li>
             <li><Link href="/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link></li>
+            <li><Link href="/cookie-policy" className="hover:text-white transition-colors">Cookie Policy</Link></li>
             <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
           </ul>
         </div>

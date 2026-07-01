@@ -101,6 +101,49 @@ router.post("/", async (req: Request, res: Response) => {
   }
 });
 
+router.get("/export", requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const resumes = await db
+      .select()
+      .from(resumesTable)
+      .orderBy(resumesTable.submittedAt);
+
+    const headers = ["ID", "Name", "Email", "Phone", "Qualification", "Skills", "Preferred Category", "Preferred Location", "Resume File", "Submitted At"];
+
+    function csvEscape(val: string | null | undefined): string {
+      if (val == null) return "";
+      const s = String(val);
+      if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    const rows = resumes.map(r => [
+      r.id,
+      csvEscape(r.name),
+      csvEscape(r.email),
+      csvEscape(r.phone),
+      csvEscape(r.qualification),
+      csvEscape(r.skills),
+      csvEscape(r.preferredCategory),
+      csvEscape(r.preferredLocation),
+      csvEscape(r.resumeFileName ?? r.resumeFileUrl),
+      r.submittedAt?.toISOString() ?? "",
+    ].join(","));
+
+    const csv = [headers.join(","), ...rows].join("\n");
+    const filename = `resumes-${new Date().toISOString().split("T")[0]}.csv`;
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.send("\uFEFF" + csv); // BOM for Excel UTF-8 compatibility
+  } catch (err) {
+    req.log.error({ err }, "Failed to export resumes");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.delete("/:id", requireAdmin, async (req: Request, res: Response) => {
   try {
     const id = parseInt(req.params.id);

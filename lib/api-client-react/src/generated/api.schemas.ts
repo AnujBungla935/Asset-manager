@@ -235,6 +235,40 @@ export interface AuthResponse {
   token: string;
 }
 
+export interface ForgotPasswordInput {
+  email: string;
+}
+
+export interface ResetPasswordInput {
+  token: string;
+  password: string;
+}
+
+export interface MessageResult {
+  message: string;
+}
+
+export interface UsersPage {
+  users: User[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export type AdminUpdateUserInputRole = typeof AdminUpdateUserInputRole[keyof typeof AdminUpdateUserInputRole];
+
+
+export const AdminUpdateUserInputRole = {
+  user: 'user',
+  admin: 'admin',
+} as const;
+
+export interface AdminUpdateUserInput {
+  role?: AdminUpdateUserInputRole;
+  name?: string;
+}
+
 export interface NewsletterInput {
   email: string;
   preferredCategory?: string;
@@ -301,5 +335,11 @@ export type ListResumesParams = {
 page?: number;
 limit?: number;
 category?: string;
+};
+
+export type ListUsersParams = {
+page?: number;
+limit?: number;
+search?: string;
 };
 

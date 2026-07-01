@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Mail, Phone } from "lucide-react";
+import { Helmet } from "react-helmet-async";
 
 export default function Contact() {
   const [name, setName] = useState("");
@@ -21,6 +22,10 @@ export default function Contact() {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <Helmet>
+        <title>Contact Us — GovtJobs India</title>
+        <meta name="description" content="Contact the GovtJobs India team." />
+      </Helmet>
       <div className="text-center mb-12">
         <h1 className="text-3xl font-bold mb-4">Contact Us</h1>
         <p className="text-muted-foreground">We're here to help with any questions or concerns.</p>
