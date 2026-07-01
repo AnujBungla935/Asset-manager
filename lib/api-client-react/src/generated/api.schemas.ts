@@ -208,6 +208,14 @@ export interface User {
   phone?: string | null;
   /** @nullable */
   preferredCategory?: string | null;
+  alertsEnabled?: boolean;
+}
+
+export interface UpdateMeInput {
+  name?: string;
+  phone?: string;
+  preferredCategory?: string;
+  alertsEnabled?: boolean;
 }
 
 export interface RegisterInput {

@@ -499,7 +499,8 @@ export const RegisterResponse = zod.object({
   "emailVerified": zod.boolean().optional(),
   "createdAt": zod.string(),
   "phone": zod.string().nullish(),
-  "preferredCategory": zod.string().nullish()
+  "preferredCategory": zod.string().nullish(),
+  "alertsEnabled": zod.boolean().optional()
 }),
   "token": zod.string()
 })
@@ -522,7 +523,8 @@ export const LoginResponse = zod.object({
   "emailVerified": zod.boolean().optional(),
   "createdAt": zod.string(),
   "phone": zod.string().nullish(),
-  "preferredCategory": zod.string().nullish()
+  "preferredCategory": zod.string().nullish(),
+  "alertsEnabled": zod.boolean().optional()
 }),
   "token": zod.string()
 })
@@ -545,7 +547,31 @@ export const GetMeResponse = zod.object({
   "emailVerified": zod.boolean().optional(),
   "createdAt": zod.string(),
   "phone": zod.string().nullish(),
-  "preferredCategory": zod.string().nullish()
+  "preferredCategory": zod.string().nullish(),
+  "alertsEnabled": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Update current user profile and alert preferences
+ */
+export const UpdateMeBody = zod.object({
+  "name": zod.string().optional(),
+  "phone": zod.string().optional(),
+  "preferredCategory": zod.string().optional(),
+  "alertsEnabled": zod.boolean().optional()
+})
+
+export const UpdateMeResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "role": zod.enum(['user', 'admin']),
+  "emailVerified": zod.boolean().optional(),
+  "createdAt": zod.string(),
+  "phone": zod.string().nullish(),
+  "preferredCategory": zod.string().nullish(),
+  "alertsEnabled": zod.boolean().optional()
 })
 
 

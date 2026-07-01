@@ -88,6 +88,7 @@ function formatUser(user: typeof usersTable.$inferSelect) {
     createdAt: user.createdAt?.toISOString(),
     phone: user.phone,
     preferredCategory: user.preferredCategory,
+    alertsEnabled: user.alertsEnabled,
   };
 }
 

@@ -433,6 +433,25 @@ paths:
                 $ref: "#/components/schemas/User"
         "401":
           description: Unauthorized
+    patch:
+      operationId: updateMe
+      tags: [users]
+      summary: Update current user profile and alert preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMeInput"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
 
   /users/me/saved-jobs:
     get:
@@ -861,6 +880,20 @@ components:
           type: ["string", "null"]
         preferredCategory:
           type: ["string", "null"]
+        alertsEnabled:
+          type: boolean
+
+    UpdateMeInput:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        preferredCategory:
+          type: string
+        alertsEnabled:
+          type: boolean
 
     RegisterInput:
       type: object

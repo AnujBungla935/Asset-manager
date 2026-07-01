@@ -33,5 +33,6 @@ export * from './resumeInput';
 export * from './resumesPage';
 export * from './savedJobResult';
 export * from './scrapeResult';
+export * from './updateMeInput';
 export * from './user';
 export * from './userRole';

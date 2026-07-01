@@ -18,4 +18,5 @@ export interface User {
   phone?: string | null;
   /** @nullable */
   preferredCategory?: string | null;
+  alertsEnabled?: boolean;
 }
