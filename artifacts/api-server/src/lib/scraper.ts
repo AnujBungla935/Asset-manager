@@ -1,5 +1,6 @@
 import { db, jobsTable } from "@workspace/db";
 import { logger } from "./logger";
+import { sendJobAlerts } from "./notifications";
 
 export interface ScrapeResult {
   success: boolean;
@@ -241,13 +242,14 @@ const SAMPLE_JOBS = [
 export async function runScraper(): Promise<ScrapeResult> {
   logger.info("Starting job scraper run");
   let jobsAdded = 0;
+  const newlyAddedJobs: (typeof jobsTable.$inferSelect)[] = [];
 
   try {
     for (const jobData of SAMPLE_JOBS) {
       try {
         const postedDate = new Date();
 
-        await db.insert(jobsTable).values({
+        const inserted = await db.insert(jobsTable).values({
           title: jobData.title,
           organization: jobData.organization,
           department: jobData.department ?? null,
@@ -269,15 +271,26 @@ export async function runScraper(): Promise<ScrapeResult> {
           approved: jobData.approved ?? true,
           status: "active",
           postedDate,
-        }).onConflictDoNothing();
+        }).onConflictDoNothing().returning();
 
-        jobsAdded++;
+        if (inserted.length > 0) {
+          newlyAddedJobs.push(inserted[0]);
+          jobsAdded++;
+        }
       } catch (e) {
         logger.warn({ err: e, jobTitle: jobData.title }, "Skipped duplicate job");
       }
     }
 
     logger.info({ jobsAdded }, "Scraper run completed");
+
+    // Fire job alert emails asynchronously — don't block the scrape result
+    if (newlyAddedJobs.length > 0) {
+      sendJobAlerts(newlyAddedJobs).catch(err =>
+        logger.error({ err }, "Job alert notification dispatch failed")
+      );
+    }
+
     return {
       success: true,
       message: `Scraper completed. ${jobsAdded} new jobs added.`,

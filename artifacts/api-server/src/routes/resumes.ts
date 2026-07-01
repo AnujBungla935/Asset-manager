@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, resumesTable } from "@workspace/db";
 import { eq, ilike, count, and } from "drizzle-orm";
 import { requireAdmin } from "../lib/auth";
+import { sendResumeConfirmation, sendNewResumeAdminAlert } from "../lib/notifications";
 import type { Request, Response } from "express";
 
 const router = Router();
@@ -71,6 +72,15 @@ router.post("/", async (req: Request, res: Response) => {
       resumeFileUrl: resumeFileUrl ?? null,
       resumeFileName: resumeFileName ?? null,
     }).returning();
+
+    // Fire notifications asynchronously — don't block the HTTP response
+    const adminEmail = process.env.ADMIN_EMAIL;
+    Promise.all([
+      sendResumeConfirmation(resume.name, resume.email),
+      adminEmail
+        ? sendNewResumeAdminAlert(resume.name, resume.email, adminEmail)
+        : Promise.resolve(),
+    ]).catch(err => req.log.error({ err }, "Resume notification dispatch failed"));
 
     res.status(201).json({
       id: resume.id,
