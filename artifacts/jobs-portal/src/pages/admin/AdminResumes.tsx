@@ -61,11 +61,12 @@ export default function AdminResumes() {
         </Button>
       </div>
 
-      <div className="flex gap-4 mb-8 border-b pb-4">
+      <div className="flex flex-wrap gap-4 mb-8 border-b pb-4">
         <Link href="/admin" className="text-muted-foreground hover:text-primary">Overview</Link>
         <Link href="/admin/jobs" className="text-muted-foreground hover:text-primary">Manage Jobs</Link>
         <Link href="/admin/resumes" className="font-semibold text-primary">Resumes</Link>
         <Link href="/admin/categories" className="text-muted-foreground hover:text-primary">Categories</Link>
+        <Link href="/admin/users" className="text-muted-foreground hover:text-primary">Users</Link>
         <Link href="/admin/scrape" className="text-muted-foreground hover:text-primary">Scraper</Link>
       </div>
 

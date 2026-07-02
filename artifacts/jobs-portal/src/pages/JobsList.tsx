@@ -1,6 +1,6 @@
-import { Link, useLocation } from "wouter";
+import { Link, useSearch } from "wouter";
 import { useListJobs, useListCategories } from "@workspace/api-client-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,20 +10,57 @@ import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 
 export default function JobsList() {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<string>("all");
-  const [location, setLocation] = useState("");
+  const searchString = useSearch();
+  const params = new URLSearchParams(searchString);
+
+  const [search, setSearch] = useState(params.get("search") ?? "");
+  const [category, setCategory] = useState<string>(params.get("category") ?? "all");
+  const [location, setLocation] = useState(params.get("location") ?? "");
   const [page, setPage] = useState(1);
 
+  // Applied filter state (only updated on "Apply Filters" or initial load)
+  const [appliedSearch, setAppliedSearch] = useState(search);
+  const [appliedCategory, setAppliedCategory] = useState(category);
+  const [appliedLocation, setAppliedLocation] = useState(location);
+
+  // Sync URL params on first load
+  useEffect(() => {
+    const p = new URLSearchParams(searchString);
+    const s = p.get("search") ?? "";
+    const c = p.get("category") ?? "all";
+    const l = p.get("location") ?? "";
+    setSearch(s); setAppliedSearch(s);
+    setCategory(c); setAppliedCategory(c);
+    setLocation(l); setAppliedLocation(l);
+    setPage(1);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const { data: categories } = useListCategories();
-  
+
   const { data, isLoading } = useListJobs({
     page,
     limit: 10,
-    search: search || undefined,
-    category: category !== "all" ? category : undefined,
-    location: location || undefined
+    search: appliedSearch || undefined,
+    category: appliedCategory !== "all" ? appliedCategory : undefined,
+    location: appliedLocation || undefined,
   });
+
+  const handleApplyFilters = () => {
+    setAppliedSearch(search);
+    setAppliedCategory(category);
+    setAppliedLocation(location);
+    setPage(1);
+  };
+
+  const handleClearFilters = () => {
+    setSearch(""); setAppliedSearch("");
+    setCategory("all"); setAppliedCategory("all");
+    setLocation(""); setAppliedLocation("");
+    setPage(1);
+  };
+
+  const hasActiveFilters = appliedSearch || appliedCategory !== "all" || appliedLocation;
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -48,17 +85,18 @@ export default function JobsList() {
               <Filter className="h-5 w-5 text-secondary" />
               Filters
             </h2>
-            
+
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium">Search</label>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                    placeholder="Keywords..." 
+                  <Input
+                    placeholder="Keywords..."
                     className="pl-9"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleApplyFilters()}
                   />
                 </div>
               </div>
@@ -82,16 +120,22 @@ export default function JobsList() {
                 <label className="text-sm font-medium">Location</label>
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                    placeholder="City or state..." 
+                  <Input
+                    placeholder="City or state..."
                     className="pl-9"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleApplyFilters()}
                   />
                 </div>
               </div>
-              
-              <Button className="w-full mt-4" onClick={() => setPage(1)}>Apply Filters</Button>
+
+              <Button className="w-full mt-4" onClick={handleApplyFilters}>Apply Filters</Button>
+              {hasActiveFilters && (
+                <Button variant="ghost" className="w-full text-muted-foreground" onClick={handleClearFilters}>
+                  Clear Filters
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -116,7 +160,7 @@ export default function JobsList() {
               <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
               <h3 className="text-xl font-semibold mb-2">No jobs found</h3>
               <p className="text-muted-foreground">Try adjusting your filters to find what you're looking for.</p>
-              <Button variant="outline" className="mt-6" onClick={() => { setSearch(""); setCategory("all"); setLocation(""); }}>
+              <Button variant="outline" className="mt-6" onClick={handleClearFilters}>
                 Clear Filters
               </Button>
             </div>
@@ -126,11 +170,11 @@ export default function JobsList() {
                 Showing {data?.jobs.length} of {data?.total} jobs
               </div>
               {data?.jobs.map((job, i) => (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  key={job.id} 
+                  key={job.id}
                   className="group flex flex-col md:flex-row gap-6 p-6 border rounded-xl bg-card hover:border-secondary/50 hover:shadow-md transition-all relative overflow-hidden"
                 >
                   <div className="w-16 h-16 bg-muted rounded-xl flex items-center justify-center shrink-0 border border-border">
@@ -163,11 +207,11 @@ export default function JobsList() {
                   </div>
                 </motion.div>
               ))}
-              
+
               {data && data.totalPages > 1 && (
                 <div className="flex justify-center gap-2 mt-8">
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     disabled={page === 1}
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                   >
@@ -176,8 +220,8 @@ export default function JobsList() {
                   <div className="flex items-center px-4 text-sm font-medium">
                     Page {page} of {data.totalPages}
                   </div>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     disabled={page === data.totalPages}
                     onClick={() => setPage(p => Math.min(data.totalPages, p + 1))}
                   >

@@ -1,5 +1,6 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useListFeaturedJobs } from "@workspace/api-client-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Search, Building2, MapPin, CalendarDays, Briefcase, GraduationCap, ChevronRight, Award } from "lucide-react";
 import { motion } from "framer-motion";
@@ -7,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Helmet } from "react-helmet-async";
 
 export default function Home() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [, setLocation] = useLocation();
   const { data: featuredJobs, isLoading } = useListFeaturedJobs();
 
   const CATEGORIES = [
@@ -19,6 +22,12 @@ export default function Home() {
     { name: "UPSC", slug: "upsc" },
     { name: "State Govt Jobs", slug: "state-government-jobs" },
   ];
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    setLocation(q ? `/jobs?search=${encodeURIComponent(q)}` : "/jobs");
+  };
 
   return (
     <div className="flex-1 w-full">
@@ -46,19 +55,24 @@ export default function Home() {
               Discover the latest Government, PSU, Banking, and Defence job notifications across India. Official, verified, and updated daily.
             </p>
 
-            <div className="bg-white/10 p-2 rounded-xl backdrop-blur-sm border border-white/20 flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto shadow-2xl">
+            <form
+              onSubmit={handleSearch}
+              className="bg-white/10 p-2 rounded-xl backdrop-blur-sm border border-white/20 flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto shadow-2xl"
+            >
               <div className="relative flex-1 flex items-center bg-white rounded-lg px-3 py-1">
                 <Search className="h-5 w-5 text-muted-foreground mr-2 shrink-0" />
-                <input 
-                  type="text" 
-                  placeholder="Job title, department, or keyword" 
+                <input
+                  type="text"
+                  placeholder="Job title, department, or keyword"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full bg-transparent border-none text-foreground outline-none focus:ring-0 py-2 h-full text-base"
                 />
               </div>
-              <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground text-base h-auto py-3 px-8 rounded-lg shrink-0">
+              <Button type="submit" size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground text-base h-auto py-3 px-8 rounded-lg shrink-0">
                 Search Jobs
               </Button>
-            </div>
+            </form>
           </motion.div>
         </div>
       </section>
@@ -78,7 +92,7 @@ export default function Home() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: i * 0.05 }}
               >
-                <Link 
+                <Link
                   href={`/jobs?category=${cat.slug}`}
                   className="group flex flex-col items-center justify-center p-6 bg-card border border-border rounded-xl hover:border-secondary hover:shadow-lg transition-all text-center h-full"
                 >
@@ -158,7 +172,7 @@ export default function Home() {
               </div>
             ))}
           </div>
-          
+
           <div className="mt-8 text-center sm:hidden">
             <Button variant="outline" asChild className="w-full">
               <Link href="/jobs">View All Jobs</Link>

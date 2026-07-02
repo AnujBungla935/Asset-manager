@@ -18,7 +18,18 @@ router.get("/", optionalAuth, async (req: AuthRequest, res: Response) => {
     const sortBy = String(req.query.sortBy ?? "latest");
     const status = String(req.query.status ?? "active");
 
-    const conditions = [eq(jobsTable.approved, true)];
+    const conditions = [];
+    const approvedParam = String(req.query.approved ?? "true");
+    const isAdmin = req.userRole === "admin";
+
+    // Only admins may request unapproved jobs
+    if (approvedParam === "false" && isAdmin) {
+      conditions.push(eq(jobsTable.approved, false));
+    } else if (approvedParam === "all" && isAdmin) {
+      // no approved filter — show everything
+    } else {
+      conditions.push(eq(jobsTable.approved, true));
+    }
 
     if (status !== "all") {
       conditions.push(eq(jobsTable.status, status));
@@ -42,9 +53,10 @@ router.get("/", optionalAuth, async (req: AuthRequest, res: Response) => {
         ? desc(jobsTable.salaryMax)
         : desc(jobsTable.postedDate);
 
+    const whereClause = conditions.length ? and(...conditions) : undefined;
     const [jobs, [{ total }]] = await Promise.all([
-      db.select().from(jobsTable).where(and(...conditions)).orderBy(orderBy).limit(limit).offset(offset),
-      db.select({ total: count() }).from(jobsTable).where(and(...conditions)),
+      db.select().from(jobsTable).where(whereClause).orderBy(orderBy).limit(limit).offset(offset),
+      db.select({ total: count() }).from(jobsTable).where(whereClause),
     ]);
 
     res.json({
