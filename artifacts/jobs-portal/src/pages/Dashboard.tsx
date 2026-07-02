@@ -50,7 +50,7 @@ export default function Dashboard() {
       { 
         data: {
           alertsEnabled,
-          preferredCategory: preferredCategory || null
+          preferredCategory: preferredCategory || undefined
         }
       },
       {
