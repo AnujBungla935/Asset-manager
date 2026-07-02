@@ -27,7 +27,7 @@ router.get("/sitemap.xml", async (req: Request, res: Response) => {
       .orderBy(desc(jobsTable.updatedAt))
       .limit(1000);
 
-    const staticUrls = [
+    const staticUrls: { loc: string; changefreq: string; priority: string; lastmod?: string }[] = [
       { loc: `${SITE_URL}/`, changefreq: "daily", priority: "1.0" },
       { loc: `${SITE_URL}/jobs`, changefreq: "hourly", priority: "0.9" },
       { loc: `${SITE_URL}/resume`, changefreq: "monthly", priority: "0.6" },

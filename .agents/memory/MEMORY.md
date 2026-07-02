@@ -1,0 +1,3 @@
+- [Auth token getter](auth-token-getter.md) — setAuthTokenGetter must be called in main.tsx or all JWT Bearer auth calls silently fail on the frontend.
+- [Express 5 params](express5-params.md) — req.params values typed as string | string[] in Express 5; always use String(req.params.id) before parseInt.
+- [Admin password](admin-password.md) — admin@govtjobs.in / admin123; if login fails, the DB hash may be stale — regenerate with bcryptjs and UPDATE users SET password_hash = '...' WHERE email = 'admin@govtjobs.in'.

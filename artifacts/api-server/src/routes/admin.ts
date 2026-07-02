@@ -95,7 +95,7 @@ router.get("/users", requireAdmin, async (req: Request, res: Response) => {
 
 router.patch("/users/:id", requireAdmin, async (req: Request, res: Response) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
     const { role, name } = req.body;
     const updates: Record<string, unknown> = {};
@@ -118,7 +118,7 @@ router.patch("/users/:id", requireAdmin, async (req: Request, res: Response) => 
 
 router.delete("/users/:id", requireAdmin, async (req: Request, res: Response) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
     await db.delete(usersTable).where(eq(usersTable.id, id));
     res.status(204).send();

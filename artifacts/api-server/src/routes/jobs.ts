@@ -125,7 +125,7 @@ router.get("/stats", async (req, res) => {
 
 router.get("/:id", async (req, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
     const [job] = await db.select().from(jobsTable).where(eq(jobsTable.id, id));
     if (!job) { res.status(404).json({ error: "Job not found" }); return; }
@@ -169,7 +169,7 @@ router.post("/", requireAdmin, async (req: AuthRequest, res: Response) => {
 
 router.patch("/:id", requireAdmin, async (req: AuthRequest, res: Response) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
     const data = req.body;
     const updates: Record<string, unknown> = {};
@@ -204,7 +204,7 @@ router.patch("/:id", requireAdmin, async (req: AuthRequest, res: Response) => {
 
 router.delete("/:id", requireAdmin, async (req: AuthRequest, res: Response) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
     await db.delete(jobsTable).where(eq(jobsTable.id, id));
     res.status(204).send();
@@ -216,7 +216,7 @@ router.delete("/:id", requireAdmin, async (req: AuthRequest, res: Response) => {
 
 router.patch("/:id/approve", requireAdmin, async (req: AuthRequest, res: Response) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
     const [job] = await db.update(jobsTable).set({ approved: true }).where(eq(jobsTable.id, id)).returning();
     if (!job) { res.status(404).json({ error: "Job not found" }); return; }
@@ -229,7 +229,7 @@ router.patch("/:id/approve", requireAdmin, async (req: AuthRequest, res: Respons
 
 router.post("/:id/save", requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const jobId = parseInt(req.params.id);
+    const jobId = parseInt(String(req.params.id));
     if (isNaN(jobId)) { res.status(400).json({ error: "Invalid id" }); return; }
     const userId = req.userId!;
     await db.insert(savedJobsTable).values({ userId, jobId }).onConflictDoNothing();
@@ -242,7 +242,7 @@ router.post("/:id/save", requireAuth, async (req: AuthRequest, res: Response) =>
 
 router.delete("/:id/save", requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const jobId = parseInt(req.params.id);
+    const jobId = parseInt(String(req.params.id));
     if (isNaN(jobId)) { res.status(400).json({ error: "Invalid id" }); return; }
     const userId = req.userId!;
     await db.delete(savedJobsTable).where(and(eq(savedJobsTable.userId, userId), eq(savedJobsTable.jobId, jobId)));

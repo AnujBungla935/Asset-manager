@@ -146,7 +146,7 @@ router.get("/export", requireAdmin, async (req: Request, res: Response) => {
 
 router.delete("/:id", requireAdmin, async (req: Request, res: Response) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id));
     if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
     await db.delete(resumesTable).where(eq(resumesTable.id, id));
     res.status(204).send();

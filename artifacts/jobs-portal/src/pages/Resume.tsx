@@ -35,8 +35,7 @@ export default function Resume() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate file upload URL
-    const fileUrl = file ? "https://example.com/resume.pdf" : undefined;
+    const fileUrl = undefined;
     
     submitResume.mutate({
       data: {

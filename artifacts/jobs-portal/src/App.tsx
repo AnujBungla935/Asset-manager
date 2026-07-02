@@ -28,7 +28,22 @@ import About from "@/pages/About";
 import Contact from "@/pages/Contact";
 import NotFound from "@/pages/not-found";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failureCount, error: unknown) => {
+        const status = (error as { status?: number })?.status;
+        if (status === 401 || status === 403 || status === 404) return false;
+        return failureCount < 2;
+      },
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: false,
+    },
+  },
+});
 
 function Router() {
   return (
@@ -42,21 +57,21 @@ function Router() {
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
       <Route path="/dashboard" component={Dashboard} />
-      
+
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/admin/jobs" component={AdminJobs} />
       <Route path="/admin/resumes" component={AdminResumes} />
       <Route path="/admin/categories" component={AdminCategories} />
       <Route path="/admin/scrape" component={AdminScrape} />
       <Route path="/admin/users" component={AdminUsers} />
-      
+
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />
       <Route path="/disclaimer" component={Disclaimer} />
       <Route path="/cookie-policy" component={CookiePolicy} />
       <Route path="/about" component={About} />
       <Route path="/contact" component={Contact} />
-      
+
       <Route component={NotFound} />
     </Switch>
   );
