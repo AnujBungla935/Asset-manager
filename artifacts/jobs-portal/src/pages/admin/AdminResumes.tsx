@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
+import type { ImportMetaEnv } from 'vite';
 
 export default function AdminResumes() {
   const [page, setPage] = useState(1);
@@ -31,7 +32,7 @@ export default function AdminResumes() {
     const token = localStorage.getItem('token');
     const link = document.createElement('a');
     link.href = '/api/resumes/export';
-    fetch('/api/resumes/export', {
+    fetch(`${import.meta.env.VITE_API_URL}/api/resumes/export`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(r => r.blob())
